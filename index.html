@@ -1,0 +1,529 @@
+<!doctype html>
+<html lang="ko">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="color-scheme" content="light dark" />
+    <link rel="icon" href="data:," />
+    <title>기프티콘 지갑 데모</title>
+    <style>
+      :root {
+        --bg: #f4f5f7;
+        --surface: #ffffff;
+        --surface-2: #eef0f3;
+        --ink: #171a1f;
+        --ink-2: #5b6270;
+        --ink-3: #98a0ad;
+        --line: #e3e6eb;
+        --accent: #e8622c;
+        --accent-ink: #ffffff;
+        --accent-soft: #fdeee6;
+        --warn: #d97706;
+        --warn-soft: #fdf3e0;
+        --danger: #d92d20;
+        --danger-soft: #fdecea;
+        --ok: #12805c;
+        --ok-soft: #e4f4ec;
+        --shadow: 0 10px 30px rgba(20, 24, 33, 0.10);
+        --radius: 18px;
+      }
+      @media (prefers-color-scheme: dark) {
+        :root {
+          --bg: #101216;
+          --surface: #1b1e24;
+          --surface-2: #262a31;
+          --ink: #f2f3f5;
+          --ink-2: #a7adb9;
+          --ink-3: #6d7480;
+          --line: #2c3038;
+          --accent: #f0763f;
+          --accent-soft: #3a2417;
+          --warn: #f0b04a;
+          --warn-soft: #38290f;
+          --danger: #f0685c;
+          --danger-soft: #3a1a17;
+          --ok: #4ecb9a;
+          --ok-soft: #123227;
+          --shadow: 0 10px 30px rgba(0, 0, 0, 0.45);
+        }
+      }
+      * { box-sizing: border-box; }
+      html, body { margin: 0; padding: 0; }
+      body {
+        background: var(--bg);
+        color: var(--ink);
+        font-family: "Pretendard", "Apple SD Gothic Neo", "Noto Sans KR", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+        -webkit-font-smoothing: antialiased;
+        line-height: 1.45;
+      }
+      button { font: inherit; cursor: pointer; }
+      .wrap { max-width: 560px; margin: 0 auto; padding: 20px 16px 64px; }
+
+      /* ---------- demo notice ---------- */
+      .demo-note {
+        display: flex; gap: 10px; align-items: flex-start;
+        background: var(--warn-soft); color: var(--ink);
+        border: 1px solid color-mix(in srgb, var(--warn) 35%, transparent);
+        border-radius: 14px; padding: 12px 14px; margin-bottom: 18px;
+        font-size: 13.5px;
+      }
+      .demo-note svg { flex: none; margin-top: 1px; color: var(--warn); }
+      .demo-note b { font-weight: 700; }
+
+      /* ---------- summary ---------- */
+      .summary {
+        background: linear-gradient(135deg, #2b2f38, #171a1f);
+        color: #f5f6f8; border-radius: 22px; padding: 22px 22px 18px;
+        box-shadow: var(--shadow);
+      }
+      @media (prefers-color-scheme: dark) {
+        .summary { background: linear-gradient(135deg, #2e333d, #1a1d22); }
+      }
+      .summary .label { font-size: 13px; color: #b9bfc9; letter-spacing: 0.01em; }
+      .summary .total { font-size: 34px; font-weight: 800; letter-spacing: -0.02em; margin: 2px 0 14px; font-variant-numeric: tabular-nums; }
+      .summary .stats { display: flex; gap: 8px; }
+      .summary .stat {
+        flex: 1; background: rgba(255,255,255,0.08); border-radius: 12px;
+        padding: 10px 12px;
+      }
+      .summary .stat b { display: block; font-size: 17px; font-variant-numeric: tabular-nums; }
+      .summary .stat span { font-size: 12px; color: #b9bfc9; }
+      .summary .stat.hot b { color: #ffb59d; }
+
+      /* ---------- toolbar ---------- */
+      .toolbar { display: flex; gap: 8px; margin: 20px 0 6px; align-items: stretch; }
+      .search {
+        flex: 1; display: flex; align-items: center; gap: 8px;
+        background: var(--surface); border: 1px solid var(--line);
+        border-radius: 12px; padding: 0 12px; min-height: 44px;
+      }
+      .search svg { flex: none; color: var(--ink-3); }
+      .search input {
+        border: 0; outline: 0; background: transparent; color: var(--ink);
+        font: inherit; font-size: 15px; width: 100%; min-height: 42px;
+      }
+      .sort-btn {
+        border: 1px solid var(--line); background: var(--surface); color: var(--ink);
+        border-radius: 12px; padding: 0 14px; min-height: 44px; font-size: 14px; font-weight: 600;
+        white-space: nowrap;
+      }
+      .chips { display: flex; gap: 8px; flex-wrap: wrap; margin: 10px 0 4px; }
+      .chip {
+        border: 1px solid var(--line); background: var(--surface); color: var(--ink-2);
+        border-radius: 999px; padding: 8px 14px; min-height: 38px; font-size: 14px; font-weight: 600;
+      }
+      .chip[aria-pressed="true"] { background: var(--ink); color: var(--bg); border-color: var(--ink); }
+
+      /* ---------- list ---------- */
+      .list { display: grid; gap: 12px; margin-top: 14px; }
+      .card {
+        display: flex; gap: 14px; align-items: center; text-align: left; width: 100%;
+        background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius);
+        padding: 14px; color: var(--ink);
+      }
+      .card:active { transform: scale(0.99); }
+      .tile {
+        flex: none; width: 58px; height: 58px; border-radius: 14px;
+        display: grid; place-items: center; color: #fff;
+      }
+      .tile svg { width: 30px; height: 30px; }
+      .card .body { flex: 1; min-width: 0; }
+      .card .brand { font-size: 12.5px; color: var(--ink-2); font-weight: 600; }
+      .card .name { font-size: 16px; font-weight: 700; letter-spacing: -0.01em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+      .card .meta { font-size: 13px; color: var(--ink-2); margin-top: 2px; font-variant-numeric: tabular-nums; }
+      .card .right { flex: none; text-align: right; }
+      .card .amount { font-size: 16px; font-weight: 800; font-variant-numeric: tabular-nums; }
+      .dday {
+        display: inline-block; margin-top: 4px; font-size: 12px; font-weight: 700;
+        padding: 3px 8px; border-radius: 999px; background: var(--surface-2); color: var(--ink-2);
+      }
+      .dday.soon { background: var(--danger-soft); color: var(--danger); }
+      .dday.mid { background: var(--warn-soft); color: var(--warn); }
+      .card.used { opacity: 0.55; }
+      .card.used .name { text-decoration: line-through; }
+      .used-tag { font-size: 12px; font-weight: 700; color: var(--ink-3); }
+
+      .empty {
+        text-align: center; color: var(--ink-2); padding: 48px 20px;
+        background: var(--surface); border: 1px dashed var(--line); border-radius: var(--radius);
+        font-size: 14.5px;
+      }
+
+      .section-head { display: flex; align-items: baseline; justify-content: space-between; margin: 26px 2px 0; }
+      .section-head h2 { font-size: 17px; margin: 0; letter-spacing: -0.01em; }
+      .section-head span { font-size: 13px; color: var(--ink-3); }
+      .toggle-used {
+        margin-top: 22px; width: 100%; min-height: 46px;
+        border: 1px solid var(--line); background: var(--surface); color: var(--ink-2);
+        border-radius: 12px; font-size: 14px; font-weight: 600;
+      }
+
+      /* ---------- sheet ---------- */
+      .scrim {
+        position: fixed; inset: 0; background: rgba(10, 12, 16, 0.55);
+        opacity: 0; pointer-events: none; transition: opacity 0.2s ease; z-index: 40;
+      }
+      .scrim.open { opacity: 1; pointer-events: auto; }
+      .sheet {
+        position: fixed; left: 50%; bottom: 0; transform: translate(-50%, 105%);
+        width: min(560px, 100%); max-height: 92dvh; overflow-y: auto;
+        background: var(--surface); border-radius: 24px 24px 0 0; z-index: 50;
+        transition: transform 0.28s cubic-bezier(0.32, 0.72, 0.24, 1);
+        padding: 10px 20px calc(24px + env(safe-area-inset-bottom));
+      }
+      .sheet.open { transform: translate(-50%, 0); }
+      .grab { width: 40px; height: 4px; border-radius: 2px; background: var(--line); margin: 4px auto 16px; }
+      .sheet .tile { width: 64px; height: 64px; border-radius: 16px; }
+      .sheet-head { display: flex; gap: 14px; align-items: center; }
+      .sheet-head .brand { font-size: 13px; color: var(--ink-2); font-weight: 600; }
+      .sheet-head .name { font-size: 20px; font-weight: 800; letter-spacing: -0.01em; }
+      .sheet-head .amount { margin-left: auto; font-size: 20px; font-weight: 800; font-variant-numeric: tabular-nums; }
+
+      .barcode-box {
+        margin-top: 20px; background: #fff; border: 1px solid var(--line); border-radius: 16px;
+        padding: 20px 16px 14px; text-align: center;
+      }
+      .barcode { display: flex; align-items: stretch; height: 74px; gap: 0; justify-content: center; overflow: hidden; }
+      .barcode i { display: block; background: #111; }
+      .barcode-num { margin-top: 10px; font-size: 17px; letter-spacing: 0.14em; font-variant-numeric: tabular-nums; color: #171a1f; font-weight: 600; }
+      .barcode-hint { font-size: 12px; color: #8a8f98; margin-top: 2px; }
+
+      .rows { margin-top: 18px; border-top: 1px solid var(--line); }
+      .row { display: flex; justify-content: space-between; gap: 16px; padding: 12px 2px; border-bottom: 1px solid var(--line); font-size: 14.5px; }
+      .row .k { color: var(--ink-2); flex: none; }
+      .row .v { font-weight: 600; text-align: right; font-variant-numeric: tabular-nums; }
+      .row .v button {
+        border: 0; background: var(--accent-soft); color: var(--accent);
+        border-radius: 8px; padding: 4px 10px; min-height: 32px; font-size: 13px; font-weight: 700; margin-left: 8px;
+      }
+      .sheet-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 20px; }
+      .btn {
+        min-height: 50px; border-radius: 14px; border: 1px solid var(--line);
+        background: var(--surface); color: var(--ink); font-size: 15px; font-weight: 700;
+      }
+      .btn.primary { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); }
+      .btn.done-state { background: var(--ok-soft); border-color: transparent; color: var(--ok); }
+      .sheet .used-banner {
+        margin-top: 16px; text-align: center; font-size: 13.5px; font-weight: 700;
+        color: var(--ok); background: var(--ok-soft); border-radius: 10px; padding: 10px;
+      }
+      .toast {
+        position: fixed; left: 50%; bottom: calc(24px + env(safe-area-inset-bottom)); transform: translate(-50%, 80px);
+        background: var(--ink); color: var(--bg); font-size: 14px; font-weight: 600;
+        padding: 12px 18px; border-radius: 999px; z-index: 60; transition: transform 0.25s ease;
+        box-shadow: var(--shadow); max-width: calc(100% - 32px); text-align: center;
+      }
+      .toast.show { transform: translate(-50%, 0); }
+      @media (prefers-reduced-motion: reduce) {
+        .sheet, .scrim, .toast { transition: none; }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="wrap">
+      <div class="demo-note" role="note">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 8v5M12 16.5v.5"/></svg>
+        <div><b>데모 화면입니다.</b> 아래 기프티콘은 전부 샘플 데이터예요. 바코드와 번호는 실제로 사용할 수 없는 가짜 번호입니다. 눌러서 상세 화면까지 자유롭게 둘러보세요.</div>
+      </div>
+
+      <section class="summary" aria-label="지갑 요약">
+        <div class="label">사용 가능한 기프티콘 총액</div>
+        <div class="total" id="sumTotal">0원</div>
+        <div class="stats">
+          <div class="stat"><b id="sumCount">0개</b><span>보유 중</span></div>
+          <div class="stat hot"><b id="sumSoon">0개</b><span>30일 내 만료</span></div>
+          <div class="stat"><b id="sumUsed">0개</b><span>사용 완료</span></div>
+        </div>
+      </section>
+
+      <div class="toolbar">
+        <label class="search">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+          <input id="q" type="search" placeholder="브랜드나 상품명 검색" aria-label="기프티콘 검색" />
+        </label>
+        <button class="sort-btn" id="sortBtn" type="button">유효기간순</button>
+      </div>
+
+      <div class="chips" id="chips" role="group" aria-label="카테고리"></div>
+
+      <div class="section-head">
+        <h2>내 기프티콘</h2>
+        <span id="listCount"></span>
+      </div>
+      <div class="list" id="list"></div>
+      <div class="empty" id="empty" hidden>조건에 맞는 기프티콘이 없어요.<br />검색어나 카테고리를 바꿔보세요.</div>
+
+      <button class="toggle-used" id="toggleUsed" type="button">사용 완료 숨기기</button>
+    </div>
+
+    <div class="scrim" id="scrim"></div>
+    <section class="sheet" id="sheet" role="dialog" aria-modal="true" aria-labelledby="sheetName" hidden>
+      <div class="grab"></div>
+      <div class="sheet-head">
+        <div class="tile" id="sheetTile"></div>
+        <div>
+          <div class="brand" id="sheetBrand"></div>
+          <div class="name" id="sheetName"></div>
+        </div>
+        <div class="amount" id="sheetAmount"></div>
+      </div>
+
+      <div class="barcode-box">
+        <div class="barcode" id="barcode" aria-hidden="true"></div>
+        <div class="barcode-num" id="barcodeNum"></div>
+        <div class="barcode-hint">데모용 가짜 바코드입니다 · 매장에서 인식되지 않아요</div>
+      </div>
+
+      <div class="used-banner" id="usedBanner" hidden>사용 완료 처리된 기프티콘이에요</div>
+
+      <div class="rows">
+        <div class="row"><span class="k">유효기간</span><span class="v" id="rowExpiry"></span></div>
+        <div class="row"><span class="k">쿠폰 번호</span><span class="v"><span id="rowCode"></span><button type="button" id="copyCode">복사</button></span></div>
+        <div class="row"><span class="k">받은 날짜</span><span class="v" id="rowReceived"></span></div>
+        <div class="row"><span class="k">보낸 사람</span><span class="v" id="rowSender"></span></div>
+        <div class="row"><span class="k">메모</span><span class="v" id="rowMemo"></span></div>
+      </div>
+
+      <div class="sheet-actions">
+        <button class="btn" id="closeBtn" type="button">닫기</button>
+        <button class="btn primary" id="useBtn" type="button">사용 완료로 표시</button>
+      </div>
+    </section>
+
+    <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+    <script>
+      "use strict";
+
+      /* 샘플 데이터 — 전부 가상의 기프티콘입니다. 실제 쿠폰 번호가 아닙니다. */
+      var ICONS = {
+        coffee: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9h13v6a5 5 0 0 1-5 5h-3a5 5 0 0 1-5-5V9Z"/><path d="M17 10h1.5a2.5 2.5 0 0 1 0 5H17"/><path d="M7 5.5c0-1 .8-1 .8-2M11 5.5c0-1 .8-1 .8-2"/></svg>',
+        store: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7 5.5 3h13L20 7"/><path d="M4 7h16v3a2.7 2.7 0 0 1-5.3 0 2.7 2.7 0 0 1-5.4 0A2.7 2.7 0 0 1 4 10V7Z"/><path d="M5.5 13.5V21h13v-7.5"/><path d="M9.5 21v-5h5v5"/></svg>',
+        chicken: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M15.5 3.5a5 5 0 0 1 3 8.9L9 21.5a2.1 2.1 0 0 1-3-3l9.5-15Z"/><circle cx="6" cy="18.5" r="1" fill="currentColor"/></svg>',
+        bakery: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 20a3 3 0 0 1-2-3c0-1.7 1.3-3 3-3 .3-3 2.9-5 6-5s5.7 2 6 5c1.7 0 3 1.3 3 3a3 3 0 0 1-2 3H5Z"/><path d="M8.5 12.5 10 15M12 11.5 13.5 14M15.5 12.5 17 15"/></svg>',
+        cash: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="2.5" y="6" width="19" height="12" rx="2"/><circle cx="12" cy="12" r="2.6"/><path d="M6 9.5h.5M17.5 14.5h.5"/></svg>',
+        burger: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 10a8 6.5 0 0 1 16 0H4Z"/><path d="M3.5 14.5c2 1.6 4-1.6 6 0s4-1.6 6 0 3.5 1.2 5 0"/><path d="M4 18.5h16a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2Z"/></svg>'
+      };
+
+      var ITEMS = [
+        { id: 1, brand: "스타벅스", name: "아메리카노 Tall", cat: "커피", icon: "coffee", color: "#1e6b4f", amount: 4500, priceLabel: "4,500원", expiry: "2026-12-19", received: "2026-11-28", sender: "김민준", memo: "생일 선물", code: "8801 2345 6789 01", used: false },
+        { id: 2, brand: "투썸플레이스", name: "아이스박스 케이크 교환권", cat: "커피", icon: "coffee", color: "#a4123f", amount: 12900, priceLabel: "12,900원", expiry: "2027-01-08", received: "2026-12-01", sender: "이서연", memo: "연말 모임 선물", code: "8802 3456 7890 12", used: false },
+        { id: 3, brand: "GS25", name: "모바일 금액권 10,000원", cat: "편의점", icon: "store", color: "#2b6cb0", amount: 10000, priceLabel: "10,000원", expiry: "2026-12-28", received: "2026-11-15", sender: "회사 복지포인트", memo: "—", code: "8803 4567 8901 23", used: false },
+        { id: 4, brand: "CU", name: "모바일 금액권 5,000원", cat: "편의점", icon: "store", color: "#5b4bc4", amount: 5000, priceLabel: "5,000원", expiry: "2027-02-14", received: "2026-12-03", sender: "박지훈", memo: "심부름 고마워", code: "8804 5678 9012 34", used: false },
+        { id: 5, brand: "교촌치킨", name: "허니콤보 + 콜라 1.25L 세트", cat: "치킨·피자", icon: "chicken", color: "#b7791f", amount: 23000, priceLabel: "23,000원", expiry: "2027-03-02", received: "2026-11-20", sender: "최유나", memo: "집들이 선물", code: "8805 6789 0123 45", used: false },
+        { id: 6, brand: "도미노피자", name: "포테이토 피자 L 교환권", cat: "치킨·피자", icon: "chicken", color: "#1d4e89", amount: 27900, priceLabel: "27,900원", expiry: "2027-01-25", received: "2026-11-30", sender: "정하은", memo: "—", code: "8806 7890 1234 56", used: false },
+        { id: 7, brand: "파리바게뜨", name: "모바일 금액권 20,000원", cat: "베이커리", icon: "bakery", color: "#7a4a21", amount: 20000, priceLabel: "20,000원", expiry: "2027-04-11", received: "2026-12-02", sender: "엄마", memo: "간식 사 먹어", code: "8807 8901 2345 67", used: false },
+        { id: 8, brand: "뚜레쥬르", name: "순우유 케이크 교환권", cat: "베이커리", icon: "bakery", color: "#3f7d4e", amount: 25000, priceLabel: "25,000원", expiry: "2026-11-02", received: "2026-10-05", sender: "김민준", memo: "결혼기념일", code: "8808 9012 3456 78", used: true },
+        { id: 9, brand: "신세계", name: "신세계 상품권 50,000원", cat: "금액권", icon: "cash", color: "#44403c", amount: 50000, priceLabel: "50,000원", expiry: "2031-05-20", received: "2026-11-11", sender: "회사", memo: "명절 선물", code: "8809 0123 4567 89", used: false },
+        { id: 10, brand: "롯데리아", name: "불고기버거 세트 교환권", cat: "치킨·피자", icon: "burger", color: "#c2410c", amount: 8900, priceLabel: "8,900원", expiry: "2026-12-10", received: "2026-11-25", sender: "이서연", memo: "—", code: "8810 1234 5678 90", used: false },
+        { id: 11, brand: "메가커피", name: "아이스 아메리카노 교환권", cat: "커피", icon: "coffee", color: "#8a6d1d", amount: 2000, priceLabel: "2,000원", expiry: "2026-11-18", received: "2026-10-30", sender: "동네 모임", memo: "정기모임 경품", code: "8811 2345 6789 02", used: true },
+        { id: 12, brand: "올리브영", name: "모바일 금액권 30,000원", cat: "금액권", icon: "cash", color: "#5f7a1e", amount: 30000, priceLabel: "30,000원", expiry: "2027-06-30", received: "2026-12-04", sender: "박지훈", memo: "생일 축하", code: "8812 3456 7890 13", used: false }
+      ];
+
+      var CATS = ["전체", "커피", "편의점", "치킨·피자", "베이커리", "금액권"];
+      var TODAY = new Date(2026, 11, 6); /* 데모 기준일: 2026-12-06 */
+
+      var state = { cat: "전체", q: "", sort: "expiry", hideUsed: false, current: null };
+
+      function daysLeft(iso) {
+        var d = new Date(iso + "T00:00:00");
+        return Math.round((d - TODAY) / 86400000);
+      }
+      function fmtDate(iso) {
+        var p = iso.split("-");
+        return p[0] + "." + p[1] + "." + p[2];
+      }
+      function won(n) { return n.toLocaleString("ko-KR") + "원"; }
+
+      var listEl = document.getElementById("list");
+      var emptyEl = document.getElementById("empty");
+
+      function renderChips() {
+        var box = document.getElementById("chips");
+        box.innerHTML = "";
+        CATS.forEach(function (c) {
+          var b = document.createElement("button");
+          b.type = "button";
+          b.className = "chip";
+          b.textContent = c;
+          b.setAttribute("aria-pressed", state.cat === c ? "true" : "false");
+          b.addEventListener("click", function () { state.cat = c; renderChips(); renderList(); });
+          box.appendChild(b);
+        });
+      }
+
+      function visibleItems() {
+        var items = ITEMS.filter(function (it) {
+          if (state.hideUsed && it.used) return false;
+          if (state.cat !== "전체" && it.cat !== state.cat) return false;
+          if (state.q) {
+            var hay = (it.brand + " " + it.name).toLowerCase();
+            if (hay.indexOf(state.q.toLowerCase()) === -1) return false;
+          }
+          return true;
+        });
+        items.sort(function (a, b) {
+          if (a.used !== b.used) return a.used ? 1 : -1;
+          if (state.sort === "expiry") return daysLeft(a.expiry) - daysLeft(b.expiry);
+          if (state.sort === "amount") return b.amount - a.amount;
+          return b.id - a.id; /* recent */
+        });
+        return items;
+      }
+
+      function renderSummary() {
+        var live = ITEMS.filter(function (i) { return !i.used; });
+        var total = live.reduce(function (s, i) { return s + i.amount; }, 0);
+        var soon = live.filter(function (i) { var d = daysLeft(i.expiry); return d >= 0 && d <= 30; }).length;
+        var used = ITEMS.filter(function (i) { return i.used; }).length;
+        document.getElementById("sumTotal").textContent = won(total);
+        document.getElementById("sumCount").textContent = live.length + "개";
+        document.getElementById("sumSoon").textContent = soon + "개";
+        document.getElementById("sumUsed").textContent = used + "개";
+      }
+
+      function renderList() {
+        var items = visibleItems();
+        listEl.innerHTML = "";
+        emptyEl.hidden = items.length > 0;
+        document.getElementById("listCount").textContent = items.length + "개";
+        items.forEach(function (it) {
+          var d = daysLeft(it.expiry);
+          var card = document.createElement("button");
+          card.type = "button";
+          card.className = "card" + (it.used ? " used" : "");
+          var ddayHtml;
+          if (it.used) {
+            ddayHtml = '<span class="used-tag">사용 완료</span>';
+          } else if (d < 0) {
+            ddayHtml = '<span class="dday soon">기간 만료</span>';
+          } else {
+            var cls = d <= 14 ? " soon" : (d <= 30 ? " mid" : "");
+            ddayHtml = '<span class="dday' + cls + '">D-' + d + "</span>";
+          }
+          card.innerHTML =
+            '<span class="tile" style="background:' + it.color + '">' + ICONS[it.icon] + "</span>" +
+            '<span class="body"><span class="brand">' + it.brand + '</span>' +
+            '<span class="name" style="display:block">' + it.name + "</span>" +
+            '<span class="meta">~ ' + fmtDate(it.expiry) + "까지</span></span>" +
+            '<span class="right"><span class="amount">' + it.priceLabel + "</span><br />" + ddayHtml + "</span>";
+          card.addEventListener("click", function () { openSheet(it); });
+          listEl.appendChild(card);
+        });
+      }
+
+      /* ---------- sheet ---------- */
+      var sheet = document.getElementById("sheet");
+      var scrim = document.getElementById("scrim");
+
+      function buildBarcode(code) {
+        var digits = code.replace(/\D/g, "");
+        var html = "";
+        var seed = 7;
+        for (var i = 0; i < digits.length; i++) {
+          seed = (seed * 31 + digits.charCodeAt(i)) % 997;
+          var w1 = (seed % 3) + 1;
+          var w2 = ((seed >> 2) % 3) + 1;
+          html += '<i style="width:' + w1 + 'px"></i><i style="width:' + w2 + 'px;background:#fff"></i>';
+        }
+        return html;
+      }
+
+      function openSheet(it) {
+        state.current = it;
+        var tile = document.getElementById("sheetTile");
+        tile.style.background = it.color;
+        tile.innerHTML = ICONS[it.icon];
+        document.getElementById("sheetBrand").textContent = it.brand;
+        document.getElementById("sheetName").textContent = it.name;
+        document.getElementById("sheetAmount").textContent = it.priceLabel;
+        document.getElementById("barcode").innerHTML = buildBarcode(it.code);
+        document.getElementById("barcodeNum").textContent = it.code;
+        var d = daysLeft(it.expiry);
+        document.getElementById("rowExpiry").textContent = fmtDate(it.expiry) + (it.used ? "" : (d >= 0 ? " (D-" + d + ")" : " (기간 만료)"));
+        document.getElementById("rowCode").textContent = it.code;
+        document.getElementById("rowReceived").textContent = fmtDate(it.received);
+        document.getElementById("rowSender").textContent = it.sender;
+        document.getElementById("rowMemo").textContent = it.memo;
+        document.getElementById("usedBanner").hidden = !it.used;
+        var useBtn = document.getElementById("useBtn");
+        useBtn.textContent = it.used ? "사용 취소하기" : "사용 완료로 표시";
+        useBtn.className = "btn" + (it.used ? " done-state" : " primary");
+        sheet.hidden = false;
+        requestAnimationFrame(function () {
+          sheet.classList.add("open");
+          scrim.classList.add("open");
+        });
+      }
+      function closeSheet() {
+        sheet.classList.remove("open");
+        scrim.classList.remove("open");
+        setTimeout(function () { sheet.hidden = true; }, 300);
+        state.current = null;
+      }
+
+      var toastTimer = null;
+      function toast(msg) {
+        var t = document.getElementById("toast");
+        t.textContent = msg;
+        t.classList.add("show");
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(function () { t.classList.remove("show"); }, 2200);
+      }
+
+      document.getElementById("closeBtn").addEventListener("click", closeSheet);
+      scrim.addEventListener("click", closeSheet);
+      document.addEventListener("keydown", function (e) { if (e.key === "Escape" && state.current) closeSheet(); });
+
+      document.getElementById("useBtn").addEventListener("click", function () {
+        var it = state.current;
+        if (!it) return;
+        it.used = !it.used;
+        toast(it.used ? "사용 완료로 표시했어요 (데모라 새로고침하면 돌아와요)" : "다시 사용 가능으로 바꿨어요");
+        closeSheet();
+        renderSummary();
+        renderList();
+      });
+
+      document.getElementById("copyCode").addEventListener("click", function () {
+        var it = state.current;
+        if (!it) return;
+        var done = function () { toast("쿠폰 번호를 복사했어요: " + it.code); };
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(it.code.replace(/\s/g, "")).then(done, function () { toast("복사가 안 되는 환경이에요. 번호: " + it.code); });
+        } else {
+          toast("복사가 안 되는 환경이에요. 번호: " + it.code);
+        }
+      });
+
+      /* ---------- controls ---------- */
+      document.getElementById("q").addEventListener("input", function (e) {
+        state.q = e.target.value.trim();
+        renderList();
+      });
+
+      var SORTS = [
+        { key: "expiry", label: "유효기간순" },
+        { key: "amount", label: "금액 높은순" },
+        { key: "recent", label: "최근 받은순" }
+      ];
+      document.getElementById("sortBtn").addEventListener("click", function () {
+        var idx = SORTS.findIndex(function (s) { return s.key === state.sort; });
+        var next = SORTS[(idx + 1) % SORTS.length];
+        state.sort = next.key;
+        this.textContent = next.label;
+        renderList();
+      });
+
+      document.getElementById("toggleUsed").addEventListener("click", function () {
+        state.hideUsed = !state.hideUsed;
+        this.textContent = state.hideUsed ? "사용 완료도 보기" : "사용 완료 숨기기";
+        renderList();
+      });
+
+      renderChips();
+      renderSummary();
+      renderList();
+    </script>
+  </body>
+</html>
